@@ -1,0 +1,120 @@
+<div class="container-fluid mt-4">
+  <h5 class="mb-4"><i class="fas fa-tachometer-alt mr-2 text-primary"></i>Admin Dashboard</h5>
+
+  <div class="text-center py-4" *ngIf="loading"><div class="spinner-border text-primary"></div></div>
+
+  <div class="row mb-4" *ngIf="stats">
+    <div class="col-md-2 col-4 mb-2" *ngFor="let s of [
+      {label:'Total Sessions', val: stats.totalSessions, color:'primary'},
+      {label:'Total Users', val: stats.totalUsers, color:'info'},
+      {label:'In Progress', val: stats.pending, color:'secondary'},
+      {label:'Manual Review', val: stats.manualReview, color:'warning'},
+      {label:'Approved', val: stats.approved, color:'success'},
+      {label:'Rejected', val: stats.rejected, color:'danger'}
+    ]">
+      <div class="card text-center">
+        <div class="card-body py-2">
+          <h4 [ngClass]="'text-' + s.color" class="mb-0">{{ s.val }}</h4>
+          <small>{{ s.label }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item" *ngFor="let tab of ['overview','sessions','users','audit']">
+      <a class="nav-link" [class.active]="activeTab === tab"
+        (click)="activeTab = tab; if(tab === 'sessions') loadSessions()" style="cursor:pointer">
+        {{ tab.charAt(0).toUpperCase() + tab.slice(1) }}
+      </a>
+    </li>
+  </ul>
+
+  <!-- Overview -->
+  <div *ngIf="activeTab === 'overview' && stats">
+    <div class="card">
+      <div class="card-header"><strong>Recent Sessions</strong></div>
+      <table class="table mb-0 small">
+        <thead class="thead-light"><tr><th>Reference</th><th>Customer</th><th>Document</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of stats.recentSessions">
+            <td class="text-monospace">{{ s.sessionReference }}</td>
+            <td>{{ s.userName }}</td>
+            <td>{{ s.documentType?.replace('_',' ') }}</td>
+            <td><span class="badge" [ngClass]="'badge-' + (statusColor[s.status] || 'secondary')">{{ s.status }}</span></td>
+            <td>{{ s.createdAt | slice:0:10 }}</td>
+            <td><a [routerLink]="['/verify', s.id]" class="btn btn-xs btn-outline-primary">View</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sessions -->
+  <div *ngIf="activeTab === 'sessions'">
+    <div class="mb-3 d-flex align-items-center">
+      <select class="form-control w-auto mr-2" [(ngModel)]="statusFilter" (change)="loadSessions()">
+        <option value="">All Statuses</option>
+        <option *ngFor="let s of ['INITIATED','DOCUMENTS_UPLOADED','PROVIDER_PENDING','APPROVED','REJECTED','MANUAL_REVIEW','EXPIRED']" [value]="s">
+          {{ s.replace('_',' ') }}
+        </option>
+      </select>
+    </div>
+    <div class="card">
+      <table class="table mb-0 small">
+        <thead class="thead-light"><tr><th>Reference</th><th>Customer</th><th>Document</th><th>Status</th><th>Score</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of sessions">
+            <td class="text-monospace">{{ s.sessionReference }}</td>
+            <td>{{ s.userName }}</td>
+            <td>{{ s.documentType?.replace('_',' ') }}</td>
+            <td><span class="badge" [ngClass]="'badge-' + (statusColor[s.status] || 'secondary')">{{ s.status?.replace('_',' ') }}</span></td>
+            <td>{{ s.overallConfidenceScore ? ((s.overallConfidenceScore * 100)|number:'1.0-0') + '%' : '—' }}</td>
+            <td>{{ s.createdAt | slice:0:10 }}</td>
+            <td><a [routerLink]="['/verify', s.id]" class="btn btn-xs btn-outline-primary">View</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Users -->
+  <div *ngIf="activeTab === 'users'">
+    <div class="card">
+      <table class="table mb-0 small">
+        <thead class="thead-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let u of users">
+            <td>{{ u.firstName }} {{ u.lastName }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge badge-info">{{ u.role }}</span></td>
+            <td><span class="badge" [ngClass]="u.active ? 'badge-success' : 'badge-secondary'">{{ u.active ? 'Active' : 'Inactive' }}</span></td>
+            <td>{{ u.createdAt | slice:0:10 }}</td>
+            <td>
+              <button class="btn btn-xs" [ngClass]="u.active ? 'btn-outline-danger' : 'btn-outline-success'"
+                (click)="toggleUser(u.id)">{{ u.active ? 'Deactivate' : 'Activate' }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Audit -->
+  <div *ngIf="activeTab === 'audit'">
+    <div class="card">
+      <table class="table mb-0 small">
+        <thead class="thead-light"><tr><th>Reference</th><th>Action</th><th>Status Change</th><th>By</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let log of auditLogs">
+            <td class="text-monospace">{{ log.sessionReference }}</td>
+            <td>{{ log.action }}</td>
+            <td>{{ log.fromStatus || '—' }} → {{ log.toStatus || '—' }}</td>
+            <td>{{ log.performedByName }}</td>
+            <td>{{ log.occurredAt | slice:0:16 | replace:'T':' ' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

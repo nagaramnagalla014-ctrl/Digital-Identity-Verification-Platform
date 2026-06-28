@@ -1,0 +1,71 @@
+<div class="container mt-4">
+  <h5 class="mb-3"><i class="fas fa-tasks mr-2 text-primary"></i>Manual Review Queue</h5>
+
+  <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+  <div class="text-center py-4" *ngIf="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div class="alert alert-light text-center" *ngIf="!loading && queue.length === 0">
+    <i class="fas fa-check-circle text-success fa-2x mb-2 d-block"></i>
+    No sessions pending manual review. Queue is clear.
+  </div>
+
+  <!-- Review Modal -->
+  <div class="card mb-3 border-warning" *ngIf="reviewingId">
+    <div class="card-header bg-warning text-dark"><strong>Review Decision</strong></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Decision</label>
+        <div class="d-flex">
+          <button class="btn mr-2" [ngClass]="reviewDecision === 'APPROVE' ? 'btn-success' : 'btn-outline-success'"
+            (click)="reviewDecision = 'APPROVE'">
+            <i class="fas fa-check mr-1"></i>Approve
+          </button>
+          <button class="btn" [ngClass]="reviewDecision === 'REJECT' ? 'btn-danger' : 'btn-outline-danger'"
+            (click)="reviewDecision = 'REJECT'">
+            <i class="fas fa-times mr-1"></i>Reject
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes (required for rejection)</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="reviewNotes"
+          placeholder="Enter your review notes..."></textarea>
+      </div>
+      <button class="btn btn-primary mr-2" [disabled]="!reviewDecision" (click)="submitReview()">Submit Decision</button>
+      <button class="btn btn-secondary" (click)="reviewingId = null">Cancel</button>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="!loading && queue.length > 0">
+    <div class="card-header">
+      <strong>{{ queue.length }} session(s) awaiting review</strong>
+    </div>
+    <table class="table mb-0">
+      <thead class="thead-light">
+        <tr><th>Reference</th><th>Customer</th><th>Document</th><th>Confidence</th><th>Submitted</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of queue" [class.table-warning]="reviewingId === s.id">
+          <td><strong class="text-monospace small">{{ s.sessionReference }}</strong></td>
+          <td>{{ s.userName }}<br><small class="text-muted">{{ s.userEmail }}</small></td>
+          <td>{{ s.documentType?.replace('_',' ') }}</td>
+          <td>
+            <span *ngIf="s.overallConfidenceScore">
+              {{ (s.overallConfidenceScore * 100)|number:'1.0-0' }}%
+            </span>
+            <span *ngIf="!s.overallConfidenceScore" class="text-muted">—</span>
+          </td>
+          <td><small>{{ s.updatedAt | slice:0:10 }}</small></td>
+          <td class="d-flex">
+            <a [routerLink]="['/verify', s.id]" class="btn btn-sm btn-outline-secondary mr-1">View</a>
+            <button class="btn btn-sm btn-warning" (click)="openReview(s.id)">Review</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

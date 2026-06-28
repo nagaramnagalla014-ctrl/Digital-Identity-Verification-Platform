@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: idverify-config
+  namespace: idverify
+data:
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service:5432/identity_verification"
+  SPRING_DATASOURCE_USERNAME: "postgres"
+  SPRING_REDIS_HOST: "redis-service"
+  SPRING_REDIS_PORT: "6379"
+  AWS_S3_BUCKET: "identity-verification-documents"
+  AWS_S3_REGION: "us-east-1"

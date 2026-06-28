@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idverify-backend
+  namespace: idverify
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: idverify-backend
+  template:
+    metadata:
+      labels:
+        app: idverify-backend
+    spec:
+      containers:
+        - name: backend
+          image: idverify-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: idverify-config
+            - secretRef:
+                name: idverify-secrets
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: idverify
+spec:
+  selector:
+    app: idverify-backend
+  ports:
+    - port: 8080
+      targetPort: 8080

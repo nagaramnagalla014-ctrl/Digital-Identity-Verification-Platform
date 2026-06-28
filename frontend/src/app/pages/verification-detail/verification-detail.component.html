@@ -1,0 +1,177 @@
+<div class="container mt-4" *ngIf="!loading && session">
+  <div class="d-flex align-items-center mb-3">
+    <a routerLink="/dashboard" class="btn btn-link p-0 mr-3"><i class="fas fa-arrow-left"></i></a>
+    <div>
+      <h5 class="mb-0 text-monospace">{{ session.sessionReference }}</h5>
+      <small class="text-muted">{{ session.documentType?.replace('_',' ') }}</small>
+    </div>
+    <span class="ml-auto badge px-3 py-2"
+      [ngClass]="'badge-' + (statusColor[session.status] || 'secondary')" style="font-size:0.9rem">
+      {{ session.status?.replace(/_/g,' ') }}
+    </span>
+  </div>
+
+  <!-- Polling indicator -->
+  <div class="alert alert-info d-flex align-items-center" *ngIf="session.status === 'PROVIDER_PENDING'">
+    <span class="spinner-border spinner-border-sm mr-2"></span>
+    Verification in progress — provider is analyzing your documents. This page auto-refreshes.
+  </div>
+
+  <!-- Approved banner -->
+  <div class="alert alert-success" *ngIf="session.status === 'APPROVED'">
+    <i class="fas fa-check-circle mr-2"></i>
+    <strong>Identity Verified!</strong>
+    Your identity has been successfully verified.
+    <span *ngIf="session.overallConfidenceScore">Confidence: {{ (session.overallConfidenceScore * 100)|number:'1.0-0' }}%</span>
+  </div>
+
+  <!-- Rejected banner -->
+  <div class="alert alert-danger" *ngIf="session.status === 'REJECTED'">
+    <i class="fas fa-times-circle mr-2"></i>
+    <strong>Verification Failed.</strong> {{ session.rejectionReason }}
+  </div>
+
+  <!-- Manual Review banner -->
+  <div class="alert alert-warning" *ngIf="session.status === 'MANUAL_REVIEW'">
+    <i class="fas fa-exclamation-triangle mr-2"></i>
+    Your verification requires manual review by our team. We'll update you shortly.
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item" *ngFor="let tab of ['overview','documents','result','audit']">
+      <a class="nav-link" [class.active]="activeTab === tab" (click)="activeTab = tab" style="cursor:pointer">
+        {{ tab.charAt(0).toUpperCase() + tab.slice(1) }}
+      </a>
+    </li>
+  </ul>
+
+  <!-- Overview Tab -->
+  <div *ngIf="activeTab === 'overview'">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-header"><strong>Session Details</strong></div>
+          <div class="card-body">
+            <dl class="row mb-0 small">
+              <dt class="col-5">Customer</dt><dd class="col-7">{{ session.userName }}</dd>
+              <dt class="col-5">Email</dt><dd class="col-7">{{ session.userEmail }}</dd>
+              <dt class="col-5">Document</dt><dd class="col-7">{{ session.documentType?.replace('_',' ') }}</dd>
+              <dt class="col-5">Initiated</dt><dd class="col-7">{{ session.initiatedAt | slice:0:16 | replace:'T':' ' }}</dd>
+              <dt class="col-5">Expires</dt><dd class="col-7">{{ session.expiresAt | slice:0:16 | replace:'T':' ' }}</dd>
+              <dt class="col-5" *ngIf="session.completedAt">Completed</dt>
+              <dd class="col-7" *ngIf="session.completedAt">{{ session.completedAt | slice:0:16 | replace:'T':' ' }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6" *ngIf="session.status === 'APPROVED' && session.extractedFirstName">
+        <div class="card mb-3">
+          <div class="card-header"><strong>Extracted Information</strong></div>
+          <div class="card-body">
+            <dl class="row mb-0 small">
+              <dt class="col-5">Name</dt><dd class="col-7">{{ session.extractedFirstName }} {{ session.extractedLastName }}</dd>
+              <dt class="col-5">Date of Birth</dt><dd class="col-7">{{ session.extractedDateOfBirth }}</dd>
+              <dt class="col-5">Document #</dt><dd class="col-7">{{ session.extractedDocumentNumber }}</dd>
+              <dt class="col-5">Nationality</dt><dd class="col-7">{{ session.extractedNationality }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Documents Tab -->
+  <div *ngIf="activeTab === 'documents'">
+    <div class="card" *ngIf="documents.length > 0; else noDocs">
+      <table class="table mb-0">
+        <thead class="thead-light"><tr><th>Side</th><th>File</th><th>Size</th><th>Quality</th><th>Status</th><th>Uploaded</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let doc of documents">
+            <td><span class="badge badge-secondary">{{ doc.side }}</span></td>
+            <td>{{ doc.originalFileName }}</td>
+            <td>{{ (doc.fileSize/1024)|number:'1.0-0' }} KB</td>
+            <td>
+              <div class="progress" style="height:8px; width:80px;">
+                <div class="progress-bar bg-success" [style.width.%]="(doc.qualityScore || 0) * 100"></div>
+              </div>
+            </td>
+            <td><span class="badge" [ngClass]="doc.status === 'VALIDATED' ? 'badge-success' : 'badge-secondary'">{{ doc.status }}</span></td>
+            <td><small>{{ doc.uploadedAt | slice:0:10 }}</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noDocs><div class="alert alert-light">No documents uploaded yet.</div></ng-template>
+  </div>
+
+  <!-- Result Tab -->
+  <div *ngIf="activeTab === 'result'">
+    <div *ngIf="result; else noResult">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card mb-3">
+            <div class="card-header"><strong>Verification Scores</strong></div>
+            <div class="card-body">
+              <div class="mb-3" *ngFor="let score of [
+                {label:'Overall Score', val: result.overallScore},
+                {label:'Document Authenticity', val: result.documentAuthenticityScore},
+                {label:'Face Match', val: result.faceMatchScore},
+                {label:'Liveness', val: result.livenessScore}
+              ]">
+                <div class="d-flex justify-content-between small">
+                  <span>{{ score.label }}</span>
+                  <strong>{{ scorePercent(score.val) }}%</strong>
+                </div>
+                <div class="progress" style="height:10px;">
+                  <div class="progress-bar" [ngClass]="scoreClass(score.val)" [style.width.%]="scorePercent(score.val)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card mb-3">
+            <div class="card-header"><strong>Provider Details</strong></div>
+            <div class="card-body small">
+              <dl class="row mb-0">
+                <dt class="col-5">Provider</dt><dd class="col-7">{{ result.providerName }}</dd>
+                <dt class="col-5">Reference</dt><dd class="col-7 text-monospace">{{ result.providerReferenceId }}</dd>
+                <dt class="col-5">Outcome</dt>
+                <dd class="col-7">
+                  <span class="badge" [ngClass]="result.outcome === 'APPROVED' ? 'badge-success' : result.outcome === 'REJECTED' ? 'badge-danger' : 'badge-warning'">
+                    {{ result.outcome }}
+                  </span>
+                </dd>
+                <dt class="col-5">Processed</dt><dd class="col-7">{{ result.processedAt | slice:0:16 | replace:'T':' ' }}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ng-template #noResult><div class="alert alert-light">Verification result not yet available.</div></ng-template>
+  </div>
+
+  <!-- Audit Tab -->
+  <div *ngIf="activeTab === 'audit'">
+    <div class="card" *ngIf="auditLogs.length > 0; else noAudit">
+      <table class="table mb-0 small">
+        <thead class="thead-light"><tr><th>Action</th><th>From</th><th>To</th><th>By</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let log of auditLogs">
+            <td>{{ log.action }}</td>
+            <td><span class="badge badge-secondary">{{ log.fromStatus || '—' }}</span></td>
+            <td><span class="badge" [ngClass]="'badge-' + (statusColor[log.toStatus || ''] || 'secondary')">{{ log.toStatus || '—' }}</span></td>
+            <td>{{ log.performedByName }}</td>
+            <td>{{ log.occurredAt | slice:0:16 | replace:'T':' ' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noAudit><div class="alert alert-light">No audit events yet.</div></ng-template>
+  </div>
+</div>
+<div class="container mt-5 text-center" *ngIf="loading">
+  <div class="spinner-border text-primary"></div>
+</div>

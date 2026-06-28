@@ -1,0 +1,93 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="mb-0">Welcome, {{ authService.currentUser?.firstName }}</h5>
+      <small class="text-muted">{{ authService.role }} Account</small>
+    </div>
+    <a routerLink="/verify/new" class="btn btn-primary" *ngIf="authService.role === 'CUSTOMER'">
+      <i class="fas fa-plus mr-1"></i>New Verification
+    </a>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-3 col-6 mb-2">
+      <div class="card border-left border-primary text-center">
+        <div class="card-body py-2">
+          <h3 class="text-primary mb-0">{{ sessions.length }}</h3>
+          <small>Total Sessions</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6 mb-2">
+      <div class="card border-left border-warning text-center">
+        <div class="card-body py-2">
+          <h3 class="text-warning mb-0">{{ inProgress }}</h3>
+          <small>In Progress</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6 mb-2">
+      <div class="card border-left border-success text-center">
+        <div class="card-body py-2">
+          <h3 class="text-success mb-0">{{ approved }}</h3>
+          <small>Approved</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6 mb-2">
+      <div class="card border-left border-danger text-center">
+        <div class="card-body py-2">
+          <h3 class="text-danger mb-0">{{ rejected }}</h3>
+          <small>Rejected</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div class="card" *ngIf="!loading">
+    <div class="card-header d-flex justify-content-between">
+      <strong>Verification Sessions</strong>
+      <span class="badge badge-warning" *ngIf="manualReview > 0 && authService.isStaff">
+        {{ manualReview }} need review
+      </span>
+    </div>
+    <div class="card-body p-0" *ngIf="sessions.length > 0; else empty">
+      <table class="table table-hover mb-0">
+        <thead class="thead-light">
+          <tr>
+            <th>Reference</th>
+            <th *ngIf="authService.isStaff">Customer</th>
+            <th>Document</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of sessions">
+            <td><strong class="text-monospace small">{{ s.sessionReference }}</strong></td>
+            <td *ngIf="authService.isStaff">{{ s.userName }}</td>
+            <td>{{ s.documentType?.replace('_', ' ') }}</td>
+            <td>
+              <span class="badge" [ngClass]="'badge-' + (statusColor[s.status] || 'secondary')">
+                {{ s.status?.replace('_', ' ') }}
+              </span>
+            </td>
+            <td><small>{{ s.createdAt | slice:0:10 }}</small></td>
+            <td><a [routerLink]="['/verify', s.id]" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #empty>
+      <div class="card-body text-center text-muted py-4">
+        No verification sessions yet.
+        <a routerLink="/verify/new" *ngIf="authService.role === 'CUSTOMER'"> Start your first verification.</a>
+      </div>
+    </ng-template>
+  </div>
+</div>

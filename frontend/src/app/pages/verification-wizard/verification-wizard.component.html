@@ -1,0 +1,100 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <h5 class="mb-3"><i class="fas fa-id-card mr-2 text-primary"></i>Identity Verification Wizard</h5>
+
+      <!-- Progress Steps -->
+      <div class="card mb-4 p-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="text-center flex-fill" *ngFor="let s of [1,2,3,4]; let i = index">
+            <div class="step-circle mx-auto mb-1"
+              [ngClass]="{'active': step === s, 'done': step > s, 'pending': step < s}">
+              <span *ngIf="step > s"><i class="fas fa-check" style="font-size:0.75rem"></i></span>
+              <span *ngIf="step <= s">{{ s }}</span>
+            </div>
+            <small [class.text-primary]="step >= s" [class.text-muted]="step < s" style="font-size:0.7rem">
+              {{ ['Select Type','Upload ID','Upload Selfie','Complete'][i] }}
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+      <!-- Step 1: Choose Document Type -->
+      <div class="card" *ngIf="step === 1">
+        <div class="card-header"><strong>Step 1: Choose Document Type</strong></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6 col-md-3 mb-3" *ngFor="let dt of docTypes">
+              <div class="card text-center p-2" style="cursor:pointer;"
+                [class.border-primary]="documentType === dt.value"
+                [style.border-width]="documentType === dt.value ? '2px' : '1px'"
+                (click)="documentType = dt.value">
+                <i [class]="dt.icon + ' fa-2x my-2 text-primary'"></i>
+                <small>{{ dt.label }}</small>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary mt-2" [disabled]="!documentType || loading" (click)="startSession()">
+            <span class="spinner-border spinner-border-sm mr-2" *ngIf="loading"></span>
+            Continue <i class="fas fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Upload ID Front -->
+      <div class="card" *ngIf="step === 2">
+        <div class="card-header"><strong>Step 2: Upload ID Front</strong></div>
+        <div class="card-body">
+          <p class="text-muted small">Upload the front side of your {{ documentType?.replace('_',' ') }}. Accepted formats: JPEG, PNG, PDF.</p>
+          <label class="upload-zone w-100" [class.has-file]="frontFile" for="frontInput">
+            <input id="frontInput" type="file" accept="image/*,.pdf" (change)="onFrontFile($event)" style="display:none">
+            <i class="fas fa-cloud-upload-alt fa-2x mb-2" [class.text-success]="frontFile" [class.text-muted]="!frontFile"></i>
+            <div *ngIf="!frontFile">Click to select file or drag here</div>
+            <div *ngIf="frontFile" class="text-success">
+              <strong>{{ frontFile.name }}</strong> ({{ (frontFile.size/1024)|number:'1.0-0' }} KB)
+            </div>
+          </label>
+          <button class="btn btn-primary mt-3" [disabled]="!frontFile || loading" (click)="uploadFront()">
+            <span class="spinner-border spinner-border-sm mr-2" *ngIf="loading"></span>
+            Upload & Continue <i class="fas fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Upload Selfie -->
+      <div class="card" *ngIf="step === 3">
+        <div class="card-header"><strong>Step 3: Upload Selfie</strong></div>
+        <div class="card-body">
+          <p class="text-muted small">Take a clear photo of your face. Make sure your face is clearly visible with good lighting.</p>
+          <label class="upload-zone w-100" [class.has-file]="selfieFile" for="selfieInput">
+            <input id="selfieInput" type="file" accept="image/*" (change)="onSelfieFile($event)" style="display:none">
+            <i class="fas fa-camera fa-2x mb-2" [class.text-success]="selfieFile" [class.text-muted]="!selfieFile"></i>
+            <div *ngIf="!selfieFile">Click to select your selfie</div>
+            <div *ngIf="selfieFile" class="text-success">
+              <strong>{{ selfieFile.name }}</strong> ({{ (selfieFile.size/1024)|number:'1.0-0' }} KB)
+            </div>
+          </label>
+          <button class="btn btn-primary mt-3" [disabled]="!selfieFile || loading" (click)="uploadSelfieAndSubmit()">
+            <span class="spinner-border spinner-border-sm mr-2" *ngIf="loading"></span>
+            Submit for Verification <i class="fas fa-check ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Complete -->
+      <div class="card" *ngIf="step === 4">
+        <div class="card-body text-center py-5">
+          <i class="fas fa-paper-plane fa-3x text-primary mb-3"></i>
+          <h5>Verification Submitted!</h5>
+          <p class="text-muted">Your identity documents have been submitted to our verification provider. You will receive the result shortly.</p>
+          <p><small class="text-muted">Session Reference: <strong>{{ session?.sessionReference }}</strong></small></p>
+          <button class="btn btn-primary" (click)="goToDetail()">
+            <i class="fas fa-eye mr-1"></i>View Status
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
