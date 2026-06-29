@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerifyID — Digital Identity Verification Platform</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#080c14;--card:rgba(255,255,255,0.035);--border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--blue:#4f8ef7;--purple:#8b5cf6;--green:#22d3a5;--red:#f43f5e;--yellow:#f59e0b;--cyan:#06d6c0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh}
+.demo-banner{background:rgba(139,92,246,0.15);border-bottom:1px solid rgba(139,92,246,0.3);color:#a78bfa;text-align:center;padding:8px;font-size:13px;font-weight:500}
+.navbar{display:flex;align-items:center;gap:24px;padding:0 24px;height:60px;background:rgba(13,20,36,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.nav-brand{font-size:18px;font-weight:700;background:linear-gradient(135deg,#8b5cf6,#06d6c0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:4px}
+.nav-link{padding:6px 14px;border-radius:6px;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.nav-link:hover,.nav-link.active{background:rgba(139,92,246,0.12);color:var(--purple)}
+.main{padding:24px;max-width:1400px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+h1{font-size:22px;font-weight:700;margin-bottom:24px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;align-items:center;gap:14px}
+.si{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.si-b{background:rgba(79,142,247,0.15);color:var(--blue)}.si-g{background:rgba(34,211,165,0.15);color:var(--green)}.si-p{background:rgba(139,92,246,0.15);color:var(--purple)}.si-y{background:rgba(245,158,11,0.15);color:var(--yellow)}
+.sv{font-size:26px;font-weight:700;line-height:1}.sl{font-size:12px;color:var(--muted);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);font-size:15px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.bg{background:rgba(34,211,165,0.15);color:var(--green);border:1px solid rgba(34,211,165,0.3)}
+.bb{background:rgba(79,142,247,0.15);color:var(--blue);border:1px solid rgba(79,142,247,0.3)}
+.by{background:rgba(245,158,11,0.15);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)}
+.br{background:rgba(244,63,94,0.15);color:var(--red);border:1px solid rgba(244,63,94,0.3)}
+.bp{background:rgba(139,92,246,0.15);color:var(--purple);border:1px solid rgba(139,92,246,0.3)}
+.wizard{display:flex;gap:0;margin-bottom:24px}
+.wz-step{flex:1;padding:16px 12px;text-align:center;border:1px solid var(--border);background:var(--card);border-right:none;position:relative}
+.wz-step:last-child{border-right:1px solid var(--border);border-radius:0 10px 10px 0}
+.wz-step:first-child{border-radius:10px 0 0 10px}
+.wz-step.done{background:rgba(34,211,165,0.05);border-color:rgba(34,211,165,0.2)}
+.wz-step.active-step{background:rgba(79,142,247,0.08);border-color:rgba(79,142,247,0.3)}
+.wz-num{width:28px;height:28px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:rgba(255,255,255,0.07)}
+.wz-step.done .wz-num{background:rgba(34,211,165,0.2);color:var(--green)}
+.wz-step.active-step .wz-num{background:rgba(79,142,247,0.2);color:var(--blue)}
+.wz-label{font-size:11px;color:var(--muted);font-weight:500}
+.check-result{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.check-result:last-child{border-bottom:none}
+.check-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ci-g{background:rgba(34,211,165,0.15);color:var(--green)}.ci-r{background:rgba(244,63,94,0.15);color:var(--red)}.ci-y{background:rgba(245,158,11,0.15);color:var(--yellow)}
+.check-label{font-size:13px;font-weight:500}.check-detail{font-size:12px;color:var(--muted);margin-top:2px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}.wizard{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="demo-banner"><i class="fas fa-flask"></i> UI Demo — backend requires local setup (Java 11 · Spring Boot · Angular 12 · PostgreSQL · Redis · AWS S3 · Kubernetes)</div>
+<nav class="navbar">
+  <div class="nav-brand"><i class="fas fa-fingerprint"></i> VerifyID</div>
+  <div class="nav-links">
+    <a class="nav-link active" onclick="showTab('dashboard',this)">Dashboard</a>
+    <a class="nav-link" onclick="showTab('verifications',this)">Verifications</a>
+    <a class="nav-link" onclick="showTab('wizard',this)">Verify Identity</a>
+    <a class="nav-link" onclick="showTab('admin',this)">Admin</a>
+  </div>
+</nav>
+<main class="main">
+  <div id="tab-dashboard" class="tab active">
+    <h1>Identity Verification Dashboard</h1>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="si si-b"><i class="fas fa-id-card"></i></div><div><div class="sv">48,291</div><div class="sl">Total Verifications</div></div></div>
+      <div class="stat-card"><div class="si si-g"><i class="fas fa-user-shield"></i></div><div><div class="sv">46,102</div><div class="sl">Verified</div></div></div>
+      <div class="stat-card"><div class="si si-y"><i class="fas fa-clock"></i></div><div><div class="sv">812</div><div class="sl">Pending Review</div></div></div>
+      <div class="stat-card"><div class="si si-p"><i class="fas fa-bolt"></i></div><div><div class="sv">1.8s</div><div class="sl">Avg. Processing Time</div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px">
+      <div class="card">
+        <div class="ch">Recent Verifications</div>
+        <table><thead><tr><th>ID</th><th>User</th><th>Document</th><th>Provider</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>VRF-2241</td><td>Arjun P.</td><td>Passport</td><td>Onfido</td><td>98</td><td><span class="badge bg">Verified</span></td></tr>
+          <tr><td>VRF-2240</td><td>Priya M.</td><td>Driver's Licence</td><td>Jumio</td><td>94</td><td><span class="badge bg">Verified</span></td></tr>
+          <tr><td>VRF-2239</td><td>Ravi S.</td><td>National ID</td><td>Onfido</td><td>71</td><td><span class="badge by">Manual Review</span></td></tr>
+          <tr><td>VRF-2238</td><td>Deepa N.</td><td>Passport</td><td>Socure</td><td>99</td><td><span class="badge bg">Verified</span></td></tr>
+          <tr><td>VRF-2237</td><td>Kumar R.</td><td>Driver's Licence</td><td>Jumio</td><td>42</td><td><span class="badge br">Failed</span></td></tr>
+          <tr><td>VRF-2236</td><td>Sunita K.</td><td>National ID</td><td>Onfido</td><td>88</td><td><span class="badge bg">Verified</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <div class="ch">Verification by Document Type</div>
+        <table><thead><tr><th>Document</th><th>Count</th><th>Pass Rate</th></tr></thead>
+        <tbody>
+          <tr><td>Passport</td><td>22,104</td><td><strong style="color:var(--green)">97.2%</strong></td></tr>
+          <tr><td>Driver's Licence</td><td>18,841</td><td><strong style="color:var(--green)">95.8%</strong></td></tr>
+          <tr><td>National ID</td><td>6,492</td><td><strong style="color:var(--yellow)">91.4%</strong></td></tr>
+          <tr><td>Residence Permit</td><td>854</td><td><strong style="color:var(--green)">94.1%</strong></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="tab-verifications" class="tab">
+    <h1>All Verifications</h1>
+    <div class="card">
+      <table><thead><tr><th>VRF ID</th><th>User ID</th><th>Document</th><th>Country</th><th>Provider</th><th>Score</th><th>S3 Path</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>VRF-2241</td><td>USR-8821</td><td>Passport</td><td>India</td><td>Onfido</td><td><strong style="color:var(--green)">98</strong></td><td>s3://docs/vrfy/2241</td><td><span class="badge bg">Verified</span></td></tr>
+        <tr><td>VRF-2240</td><td>USR-8820</td><td>Driver's Licence</td><td>Canada</td><td>Jumio</td><td><strong style="color:var(--green)">94</strong></td><td>s3://docs/vrfy/2240</td><td><span class="badge bg">Verified</span></td></tr>
+        <tr><td>VRF-2239</td><td>USR-8819</td><td>National ID</td><td>UK</td><td>Onfido</td><td><strong style="color:var(--yellow)">71</strong></td><td>s3://docs/vrfy/2239</td><td><span class="badge by">Review</span></td></tr>
+        <tr><td>VRF-2238</td><td>USR-8818</td><td>Passport</td><td>USA</td><td>Socure</td><td><strong style="color:var(--green)">99</strong></td><td>s3://docs/vrfy/2238</td><td><span class="badge bg">Verified</span></td></tr>
+        <tr><td>VRF-2237</td><td>USR-8817</td><td>Driver's Licence</td><td>Germany</td><td>Jumio</td><td><strong style="color:var(--red)">42</strong></td><td>s3://docs/vrfy/2237</td><td><span class="badge br">Failed</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div id="tab-wizard" class="tab">
+    <h1>Identity Verification Wizard</h1>
+    <div class="wizard">
+      <div class="wz-step done"><div class="wz-num"><i class="fas fa-check"></i></div><div class="wz-label">Create Account</div></div>
+      <div class="wz-step active-step"><div class="wz-num">2</div><div class="wz-label">Upload Document</div></div>
+      <div class="wz-step"><div class="wz-num">3</div><div class="wz-label">Selfie Check</div></div>
+      <div class="wz-step"><div class="wz-num">4</div><div class="wz-label">Liveness Test</div></div>
+      <div class="wz-step"><div class="wz-num">5</div><div class="wz-label">Verified</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="ch">Step 2: Upload Identity Document</div>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)"><label>Document Type</label><select style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px"><option>Passport</option><option>Driver's Licence</option><option>National ID Card</option><option>Residence Permit</option></select></div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)"><label>Issuing Country</label><select style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px"><option>Canada</option><option>India</option><option>USA</option><option>UK</option><option>Australia</option></select></div>
+          <div style="border:2px dashed rgba(139,92,246,0.3);border-radius:10px;padding:32px;text-align:center;color:var(--muted);font-size:13px"><i class="fas fa-cloud-upload-alt" style="font-size:28px;color:var(--purple);margin-bottom:8px;display:block"></i>Drop document image here or click to upload<br><span style="font-size:11px">JPG, PNG, PDF · Max 10MB</span></div>
+          <button onclick="alert('Document uploaded! Processing with Onfido... (demo mode)')" style="padding:12px 24px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;font-size:14px;font-weight:600;cursor:pointer"><i class="fas fa-upload"></i> Upload & Verify</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">Verification Checks</div>
+        <div>
+          <div class="check-result"><div class="check-icon ci-g"><i class="fas fa-check"></i></div><div><div class="check-label">Document Authenticity</div><div class="check-detail">MRZ scan passed · Security features valid</div></div></div>
+          <div class="check-result"><div class="check-icon ci-g"><i class="fas fa-check"></i></div><div><div class="check-label">Data Extraction (OCR)</div><div class="check-detail">Name, DOB, document number extracted</div></div></div>
+          <div class="check-result"><div class="check-icon ci-y"><i class="fas fa-minus"></i></div><div><div class="check-label">Face Match</div><div class="check-detail">Awaiting selfie upload</div></div></div>
+          <div class="check-result"><div class="check-icon ci-y"><i class="fas fa-minus"></i></div><div><div class="check-label">Liveness Detection</div><div class="check-detail">Awaiting liveness test</div></div></div>
+          <div class="check-result"><div class="check-icon ci-g"><i class="fas fa-check"></i></div><div><div class="check-label">Watchlist Screening</div><div class="check-detail">No matches found in sanctions lists</div></div></div>
+          <div class="check-result"><div class="check-icon ci-g"><i class="fas fa-check"></i></div><div><div class="check-label">Address Verification</div><div class="check-detail">Address validated against government records</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-admin" class="tab">
+    <h1>Admin — Manual Review Queue</h1>
+    <div class="card">
+      <table><thead><tr><th>VRF ID</th><th>User</th><th>Document</th><th>Score</th><th>Reason</th><th>Submitted</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>VRF-2239</td><td>Ravi S.</td><td>National ID</td><td><strong style="color:var(--yellow)">71</strong></td><td>Low confidence on face match</td><td>14:28</td>
+          <td style="display:flex;gap:6px;padding-top:14px">
+            <button onclick="alert('VRF-2239 approved (demo)')" style="padding:5px 12px;border-radius:6px;border:1px solid rgba(34,211,165,0.4);background:transparent;color:var(--green);cursor:pointer;font-size:12px">Approve</button>
+            <button onclick="alert('VRF-2239 rejected (demo)')" style="padding:5px 12px;border-radius:6px;border:1px solid rgba(244,63,94,0.4);background:transparent;color:var(--red);cursor:pointer;font-size:12px">Reject</button>
+          </td>
+        </tr>
+        <tr><td>VRF-2231</td><td>Mohan K.</td><td>Passport</td><td><strong style="color:var(--yellow)">68</strong></td><td>Expired document flagged</td><td>13:45</td>
+          <td style="display:flex;gap:6px;padding-top:14px">
+            <button onclick="alert('VRF-2231 approved (demo)')" style="padding:5px 12px;border-radius:6px;border:1px solid rgba(34,211,165,0.4);background:transparent;color:var(--green);cursor:pointer;font-size:12px">Approve</button>
+            <button onclick="alert('VRF-2231 rejected (demo)')" style="padding:5px 12px;border-radius:6px;border:1px solid rgba(244,63,94,0.4);background:transparent;color:var(--red);cursor:pointer;font-size:12px">Reject</button>
+          </td>
+        </tr>
+      </tbody></table>
+    </div>
+  </div>
+</main>
+<script>
+function showTab(t,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');el.classList.add('active')}
+</script>
+</body>
+</html>
